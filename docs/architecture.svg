@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" aria-labelledby="title desc">
   <title id="title">GraphFraud-Bench architecture</title>
-  <desc id="desc">The Elliptic graph is loaded through PyTorch Geometric and checked: no edge joins two time steps. It is cut into three separate windows: train, steps 1 to 29; validation, steps 30 to 34; test, steps 35 to 49. Models are fitted on the first two only. A leakage guard stands between them and the test window, which is scored once per seed. Metrics go to results/metrics.json, and the README tables are generated from it.</desc>
+  <desc id="desc">The Elliptic graph is loaded through PyTorch Geometric and checked: no edge joins two time steps. It is cut into three separate windows: train, steps 1 to 29; validation, steps 30 to 34; test, steps 35 to 49. Models are fitted on the first two only. A leakage guard stands between them and the test window, which is scored once per seed. Metrics go to reports/metrics.json, and the README tables are generated from it.</desc>
   <defs>
     <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker>
     <style>
@@ -53,6 +53,6 @@
   <path class="a" d="M556 330 H612" marker-end="url(#head)"/>
   <rect x="24" y="424" width="852" height="72" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
   <text class="t" x="38" y="449">Results, 5 seeds, mean ± std</text>
-  <text class="b" x="38" y="470">results/metrics.json and CSV files, then the README tables: AUROC, AUPRC, Recall@K, F1, AUPRC per time step, time and memory.</text>
+  <text class="b" x="38" y="470">reports/metrics.json and CSV files, then the README tables: AUROC, AUPRC, Recall@K, F1, AUPRC per time step, time and memory.</text>
   <path class="a" d="M748 372 V416" marker-end="url(#head)"/>
 </svg>

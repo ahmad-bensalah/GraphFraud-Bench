@@ -48,7 +48,7 @@ The test period holds 16,670 labelled transactions, and 1,083 of them are illici
 <!-- story:end -->
 
 Salma is invented. The counts are not: they come from
-[`results/metrics.json`](results/).
+[`reports/metrics.json`](reports/).
 
 ## At a glance
 
@@ -65,12 +65,12 @@ Salma is invented. The counts are not: they come from
   features add almost nothing to it. Over steps 43-49 together, every model is
   close to random.
 - **Numbers.** 5 seeds, mean ± standard deviation. Every table is generated
-  from `results/metrics.json`, and a test fails if one is edited by hand.
+  from `reports/metrics.json`, and a test fails if one is edited by hand.
 
 ## Architecture
 
 <p align="center">
-  <img src="docs/architecture.svg" alt="Architecture diagram. The Elliptic graph is loaded through PyTorch Geometric and checked: no edge may join two time steps, and the test mask must equal the one PyG publishes. The graph is cut into three separate windows: train, steps 1 to 29; validation, steps 30 to 34; test, steps 35 to 49. Six models are fitted on the train and validation windows only. A leakage guard, drawn as a red dashed line, stands between them and the test window, which is only scored. Metrics over 5 seeds go to results/metrics.json and the CSV files, and the README tables are generated from them." width="900">
+  <img src="docs/architecture.svg" alt="Architecture diagram. The Elliptic graph is loaded through PyTorch Geometric and checked: no edge may join two time steps, and the test mask must equal the one PyG publishes. The graph is cut into three separate windows: train, steps 1 to 29; validation, steps 30 to 34; test, steps 35 to 49. Six models are fitted on the train and validation windows only. A leakage guard, drawn as a red dashed line, stands between them and the test window, which is only scored. Metrics over 5 seeds go to reports/metrics.json and the CSV files, and the README tables are generated from them." width="900">
 </p>
 
 Each model runs in its own process, so its peak memory is its own. Every model
@@ -190,7 +190,7 @@ The full run, with the grids and both ablations, took 47 minutes.
 
 <!-- figure:start -->
 <p align="center">
-  <img src="results/auprc_per_step.png" alt="Six line charts, one per model, of the test AUPRC at time steps 35 to 49. Each chart shows its model in blue, the other five in grey and the score of a random ranking as a dashed line. The table below has the values." width="900">
+  <img src="reports/auprc_per_step.png" alt="Six line charts, one per model, of the test AUPRC at time steps 35 to 49. Each chart shows its model in blue, the other five in grey and the score of a random ranking as a dashed line. The table below has the values." width="900">
 </p>
 <!-- figure:end -->
 
@@ -286,8 +286,8 @@ uv run python -m gfb report   # refresh the tables in this file
 | Command | What it does |
 |---|---|
 | `uv run python -m gfb run --model all --seeds 5` | The full benchmark. These are the defaults. |
-| `uv run python -m gfb run --model xgb,sage --seeds 2` | Some models. Writes to `results-partial/`. |
-| `uv run python -m gfb run --data synthetic` | A small made-up graph, to try the code. Writes to `results-synthetic/`. |
+| `uv run python -m gfb run --model xgb,sage --seeds 2` | Some models. Writes to `reports-partial/`. |
+| `uv run python -m gfb run --data synthetic` | A small made-up graph, to try the code. Writes to `reports-synthetic/`. |
 | `uv run python -m gfb stats` | The counts of nodes, edges and labels. |
 | `uv run pytest -q` | The tests. They need no download. |
 
@@ -311,7 +311,7 @@ brings CUDA libraries that this project does not use.
 | [`gfb/diagnose.py`](gfb/diagnose.py) | The check inside steps 43-49, outside the benchmark |
 | [`gfb/report.py`](gfb/report.py) | CSV files, the chart and the tables of this file |
 | [`tests/`](tests/) | Split, leakage, features, metrics and README tables |
-| [`results/`](results/) | `metrics.json`, the CSV files and the chart |
+| [`reports/`](reports/) | `metrics.json`, the CSV files and the chart |
 
 ## Built with
 

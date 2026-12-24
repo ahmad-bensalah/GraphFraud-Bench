@@ -1,0 +1,13 @@
+# Settings for `python -m gfb run`. A command-line flag overrides the value here.
+# The time windows, the grids and the metrics are fixed in the code: they define the
+# benchmark, and changing them would make the results incomparable.
+
+[data]
+source = "elliptic"     # "elliptic", or "synthetic" for a small made-up graph
+root = "data/elliptic"  # where PyG downloads Elliptic; GFB_DATA_ROOT overrides it
+
+[run]
+models = "all"          # "all", or names separated by commas: logreg,xgb,xgb_graph,...
+seeds = 5
+out = ""                # empty: reports/ for a full Elliptic run, else reports-partial/
+                        # or reports-synthetic/, so a partial run never replaces a full one

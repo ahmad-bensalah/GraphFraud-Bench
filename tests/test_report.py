@@ -15,9 +15,9 @@ def test_readme_has_one_block_per_generated_table():
 
 
 def test_every_number_in_the_findings_comes_from_metrics_json():
-    path = Path("results/metrics.json")
+    path = Path("reports/metrics.json")
     if not path.exists():
-        pytest.skip("no Elliptic run in results/ yet")
+        pytest.skip("no Elliptic run in reports/ yet")
     metrics = json.loads(path.read_text())
     tables = " ".join(build(metrics) for build in TABLES.values())
     readme = Path("README.md").read_text()
