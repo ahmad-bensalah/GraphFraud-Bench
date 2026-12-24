@@ -135,7 +135,8 @@ def ablation_table(metrics: dict) -> str:
         row = [label]
         for key in ("val_auprc", "auprc"):
             row += [_cell(a[key], False), _cell(b[key], False)]
-            row.append(f"{a[key]['mean'] - b[key]['mean']:+.3f}")
+            gap = round(a[key]["mean"] - b[key]["mean"], 3)
+            row.append(f"{gap:+.3f}" if gap else "0.000")
         return row
 
     rows = [
