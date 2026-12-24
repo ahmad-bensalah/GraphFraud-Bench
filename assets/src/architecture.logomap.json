@@ -1,0 +1,6 @@
+{
+"GraphFraud-Bench": {
+"load": "L:bitcoin,si:pyg",
+"gnn": "L:pytorch-icon,si:pyg,si:scikitlearn"
+}
+}

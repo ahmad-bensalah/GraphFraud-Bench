@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/PyG-2.8.1-3C2179?logo=pyg&logoColor=white" alt="PyTorch Geometric 2.8.1">
   <img src="https://img.shields.io/badge/XGBoost-3.5.0-1F6F5C" alt="XGBoost 3.5.0">
   <a href="https://github.com/ahmad-bensalah/GraphFraud-Bench/actions/workflows/ci.yml"><img src="https://github.com/ahmad-bensalah/GraphFraud-Bench/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/tests-39-2F855A?logo=pytest&logoColor=white" alt="39 tests">
+  <img src="https://img.shields.io/badge/tests-49-2F855A?logo=pytest&logoColor=white" alt="49 tests">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
 </p>
 
@@ -30,13 +30,24 @@
   <a href="#what-i-learned">What I learned</a>
   ·
   <a href="#local-setup">Local setup</a>
-  ·
-  <a href="#limits">Limits</a>
 </p>
 
 <br>
 
+Graph neural networks are the usual choice for fraud on a transaction graph.
+[GADBench](https://arxiv.org/abs/2306.12251) found that gradient-boosted trees
+with simple neighbour features can beat them. A random split makes either
+side look better than it is, because the model learns from the same weeks it
+is tested on. GraphFraud-Bench runs six models on the Elliptic Bitcoin graph
+under one rule: train on the past, test on the future. A test proves that the
+test period cannot reach training, and every number in this file is generated
+from the run's own output.
+
 ## Five hundred reviews
+
+<p align="center">
+  <img src="assets/scenario.gif" alt="Three panels. 1: Salma, a compliance analyst, can review 500 of the 16,670 labelled transactions of the test period; 1,083 of them are illicit. 2: Salma asks which model puts the most illicit transactions on top; every model learns from older weeks and is scored on later ones. 3: Among the top 500, XGBoost finds 500 illicit transactions, GraphSAGE 363, and a random pick about 32, mean over 5 seeds. Here the trees beat the GNNs." width="900">
+</p>
 
 Salma reviews Bitcoin transactions for a compliance team. She has time to open
 500 of them. The model gives every transaction a score, and she starts from the
@@ -70,8 +81,22 @@ Salma is invented. The counts are not: they come from
 ## Architecture
 
 <p align="center">
+  <img src="docs/architecture.gif" alt="Animated diagram, How GraphFraud-Bench Tests Fraud Models: six models learn from older Bitcoin transactions and are scored on later ones." width="900">
+</p>
+
+`python -m gfb run` loads Elliptic through PyTorch Geometric and checks it,
+cuts it into three time windows, fits each model on the first two, scores the
+third once per seed, and writes `reports/`. `python -m gfb report` then fills
+the tables of this file from `reports/metrics.json`.
+
+<details>
+<summary>Static diagram</summary>
+
+<p align="center">
   <img src="docs/architecture.svg" alt="Architecture diagram. The Elliptic graph is loaded through PyTorch Geometric and checked: no edge may join two time steps, and the test mask must equal the one PyG publishes. The graph is cut into three separate windows: train, steps 1 to 29; validation, steps 30 to 34; test, steps 35 to 49. Six models are fitted on the train and validation windows only. A leakage guard, drawn as a red dashed line, stands between them and the test window, which is only scored. Metrics over 5 seeds go to reports/metrics.json and the CSV files, and the README tables are generated from them." width="900">
 </p>
+
+</details>
 
 Each model runs in its own process, so its peak memory is its own. Every model
 has the same two methods, `fit(train, val)` and `score(window)`.
@@ -278,10 +303,15 @@ Python 3.13 with [uv](https://docs.astral.sh/uv/).
 ```bash
 git clone https://github.com/ahmad-bensalah/GraphFraud-Bench.git
 cd GraphFraud-Bench
-uv sync
-uv run python -m gfb run      # all models, 5 seeds, under an hour; downloads Elliptic
-uv run python -m gfb report   # refresh the tables in this file
+uv sync --locked
+uv run python -m gfb download   # Elliptic through PyG, then the same checks as a run
+uv run python -m gfb run        # all models, 5 seeds, under an hour on 2 CPU cores
+uv run python -m gfb report     # refresh the tables in this file
 ```
+
+`scripts/download_elliptic.sh` runs the same download. The dataset is not in
+this repository: PyG fetches it from `data.pyg.org` into `data/elliptic/`,
+which git ignores.
 
 | Command | What it does |
 |---|---|
@@ -289,7 +319,7 @@ uv run python -m gfb report   # refresh the tables in this file
 | `uv run python -m gfb run --model xgb,sage --seeds 2` | Some models. Writes to `reports-partial/`. |
 | `uv run python -m gfb run --data synthetic` | A small made-up graph, to try the code. Writes to `reports-synthetic/`. |
 | `uv run python -m gfb stats` | The counts of nodes, edges and labels. |
-| `uv run pytest -q` | The tests. They need no download. |
+| `uv run python -m gfb run --config my.toml` | Another settings file. |
 
 Two full runs on the same machine, one of them from a fresh clone, gave
 identical metrics. Another processor may change the last digits, and time and
@@ -299,10 +329,49 @@ If the download is blocked, unzip the three `elliptic_txs_*.csv` files into
 `data/elliptic/raw/`. On Linux, uv installs the default torch build, which
 brings CUDA libraries that this project does not use.
 
+## Configuration
+
+`config.toml` holds the run settings. A command-line flag overrides it.
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `data.source` | `elliptic` | `synthetic` gives a small made-up graph with the same shape |
+| `data.root` | `data/elliptic` | Where PyG stores the dataset |
+| `run.models` | `all` | Model names separated by commas |
+| `run.seeds` | `5` | Seeds per model |
+| `run.out` | empty | Output folder; empty picks `reports/`, `reports-partial/` or `reports-synthetic/` |
+
+| Variable | Purpose |
+|---|---|
+| `GFB_DATA_ROOT` | Overrides `data.root` |
+| `GFB_CONFIG` | Another settings file instead of `config.toml` |
+
+The time windows, the grids and the metrics are not settings. They define the
+benchmark, so they live in the code. The project needs no key or token;
+[`.env.example`](.env.example) lists the two variables. **Never commit `.env`.**
+
+## Verification
+
+```bash
+uv run ruff check . && uv run ruff format --check .
+uv run pytest -q
+uv run python -m gfb run --data synthetic --model all --seeds 2
+```
+
+The tests use a synthetic graph and need no download. Two of them read
+`reports/metrics.json`: one checks that every README table equals what
+`gfb report` would write, the other that every number in
+[What I learned](#what-i-learned) appears in those tables.
+[GitHub Actions](.github/workflows/ci.yml) runs the three commands above on
+every push to `main` and every pull request, and keeps the synthetic run's
+output as an artifact.
+
 ## Layout
 
 | Path | Contents |
 |---|---|
+| [`gfb/cli.py`](gfb/cli.py) | `run`, `download`, `stats` and `report` |
+| [`gfb/config.py`](gfb/config.py) | Reads `config.toml` and the environment |
 | [`gfb/data.py`](gfb/data.py) | Loading, the time windows, the leakage guard, the counts |
 | [`gfb/features.py`](gfb/features.py) | Neighbour features for XGBoost |
 | [`gfb/models/`](gfb/models/) | The models and their grids |
@@ -312,11 +381,13 @@ brings CUDA libraries that this project does not use.
 | [`gfb/report.py`](gfb/report.py) | CSV files, the chart and the tables of this file |
 | [`tests/`](tests/) | Split, leakage, features, metrics and README tables |
 | [`reports/`](reports/) | `metrics.json`, the CSV files and the chart |
+| [`config.toml`](config.toml) | Run settings |
+| [`assets/src/`](assets/src/) | Sources of the two GIFs |
 
 ## Built with
 
-Python 3.13, PyTorch, PyTorch Geometric, XGBoost, scikit-learn, SciPy, pandas,
-Matplotlib, pytest, ruff, uv and GitHub Actions.
+Python 3.13, PyTorch 2.13, PyTorch Geometric 2.8.1, XGBoost 3.5, scikit-learn
+1.10, SciPy, pandas, Matplotlib, pytest, ruff, uv and GitHub Actions.
 
 ## Limits
 
