@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format
+        run: uv run ruff format --check .
+
+      # The tests use a small synthetic graph, so CI does not download Elliptic.
+      - name: Tests
+        run: uv run pytest -q
+
+      - name: Smoke run of every model on the synthetic graph
+        run: uv run python -m gfb run --data synthetic --model all --seeds 2
