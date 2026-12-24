@@ -73,9 +73,9 @@ def test_variants_have_a_small_grid():
 
 def test_readme_tables_match_metrics_json():
     """Every table in the README is generated, so nobody can edit a number by hand."""
-    path = Path("results/metrics.json")
+    path = Path("reports/metrics.json")
     if not path.exists():
-        pytest.skip("no Elliptic run in results/ yet")
+        pytest.skip("no Elliptic run in reports/ yet")
     readme = Path("README.md").read_text()
     assert all(f"<!-- {t}:start -->" in readme for t in TABLES)
     assert fill(readme, json.loads(path.read_text())) == readme

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -33,3 +34,9 @@ jobs:
 
       - name: Smoke run of every model on the synthetic graph
         run: uv run python -m gfb run --data synthetic --model all --seeds 2
+
+      - name: Keep the smoke run's metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-synthetic
+          path: reports-synthetic/

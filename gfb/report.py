@@ -244,7 +244,7 @@ def steps_table(metrics: dict) -> str:
 def figure(metrics: dict) -> str:
     return (
         '<p align="center">\n'
-        '  <img src="results/auprc_per_step.png" alt="Six line charts, one per model, of the test '
+        '  <img src="reports/auprc_per_step.png" alt="Six line charts, one per model, of the test '
         "AUPRC at time steps 35 to 49. Each chart shows its model in blue, the other five in grey "
         'and the score of a random ranking as a dashed line. The table below has the values." '
         'width="900">\n'

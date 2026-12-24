@@ -18,6 +18,16 @@ dependencies = [
     "xgboost==3.5.0",
 ]
 
+[project.scripts]
+gfb = "gfb.cli:main"
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["gfb"]
+
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
@@ -26,7 +36,6 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
 
 [tool.ruff]
 target-version = "py312"

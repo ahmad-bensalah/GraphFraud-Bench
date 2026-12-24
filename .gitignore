@@ -1,11 +1,23 @@
+# Data and runs: Elliptic is downloaded by `python -m gfb download`, never committed
 data/
-results-*/
+reports-*/
+
+# Python
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+dist/
+
+# Tools
 .pytest_cache/
 .ruff_cache/
-*.egg-info/
+
+# Secrets
 .env
+.env.*
+!.env.example
+
 .DS_Store
 *.zip
