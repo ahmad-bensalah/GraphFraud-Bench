@@ -1,0 +1,36 @@
+[project]
+name = "graphfraud-bench"
+version = "0.1.0"
+description = "Tree models with neighbour features against GNNs on the Elliptic Bitcoin graph, with a strict temporal split."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.14"
+# Exact pins: the results depend on them. torch stays at 2.13 because
+# torch_geometric 2.8.1 does not import on torch 2.16 (torch.jit.script is gone).
+dependencies = [
+    "matplotlib==3.11.2",
+    "numpy==2.5.5",
+    "pandas==3.1.2",
+    "scikit-learn==1.10.0",
+    "scipy==1.18.1",
+    "torch==2.13.0",
+    "torch_geometric==2.8.1",
+    "xgboost==3.5.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
