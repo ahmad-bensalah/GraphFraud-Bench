@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">GraphFraud-Bench architecture</title>
+  <desc id="desc">The Elliptic graph is loaded through PyTorch Geometric and checked: no edge joins two time steps. It is cut into three separate windows: train, steps 1 to 29; validation, steps 30 to 34; test, steps 35 to 49. Models are fitted on the first two only. A leakage guard stands between them and the test window, which is scored once per seed. Metrics go to results/metrics.json, and the README tables are generated from it.</desc>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker>
+    <style>
+      text { font-family: system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #1F2937; }
+      .t { font-size: 15px; font-weight: 700; }
+      .b { font-size: 13px; }
+      .a { fill: none; stroke: #475569; stroke-width: 1.8; }
+      .g { fill: none; stroke: #B42318; stroke-width: 2.5; stroke-dasharray: 7 5; }
+      .gt { font-size: 13px; font-weight: 700; fill: #B42318; }
+    </style>
+  </defs>
+  <rect width="900" height="520" rx="14" fill="#F8FAFC"/>
+  <rect x="24" y="24" width="400" height="84" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text class="t" x="38" y="49">Elliptic Bitcoin graph (PyTorch Geometric)</text>
+  <text class="b" x="38" y="70">Nodes: transactions. Edges: payment flows.</text>
+  <text class="b" x="38" y="88">Labels: illicit, licit or unknown. 49 time steps.</text>
+  <rect x="476" y="24" width="400" height="84" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text class="t" x="490" y="49">Checks on load</text>
+  <text class="b" x="490" y="70">No edge joins two time steps, or the run stops.</text>
+  <text class="b" x="490" y="88">Our test mask equals the mask PyG publishes.</text>
+  <path class="a" d="M424 66 H468" marker-end="url(#head)"/>
+  <rect x="24" y="156" width="256" height="84" rx="10" fill="#E8F5F0" stroke="#1F6F5C" stroke-width="1.5"/>
+  <text class="t" x="38" y="181">Train window, steps 1-29</text>
+  <text class="b" x="38" y="202">Its own nodes and edges.</text>
+  <text class="b" x="38" y="220">Scaling and class weights.</text>
+  <rect x="300" y="156" width="256" height="84" rx="10" fill="#E8F5F0" stroke="#1F6F5C" stroke-width="1.5"/>
+  <text class="t" x="314" y="181">Validation window, 30-34</text>
+  <text class="b" x="314" y="202">Early stopping, small grid,</text>
+  <text class="b" x="314" y="220">F1 threshold.</text>
+  <rect x="620" y="156" width="256" height="84" rx="10" fill="#FEF3DC" stroke="#B7791F" stroke-width="1.5"/>
+  <text class="t" x="634" y="181">Test window, steps 35-49</text>
+  <text class="b" x="634" y="202">Never passed to fit.</text>
+  <text class="b" x="634" y="220">Labels used for metrics only.</text>
+  <path class="a" d="M640 108 V128 H152 V148" marker-end="url(#head)"/>
+  <path class="a" d="M428 128 V148" marker-end="url(#head)"/>
+  <path class="a" d="M676 108 V128 H748 V148" marker-end="url(#head)"/>
+  <path class="g" d="M588 140 V392"/><text class="gt" x="588" y="411" text-anchor="middle">leakage guard</text>
+  <rect x="24" y="288" width="532" height="102" rx="10" fill="#E8F5F0" stroke="#1F6F5C" stroke-width="1.5"/>
+  <text class="t" x="38" y="313">Models, all with fit(train, val) and score(window)</text>
+  <text class="b" x="38" y="334">Logistic regression and XGBoost on node features.</text>
+  <text class="b" x="38" y="352">XGBoost + neighbours: mean, max, in/out degree, 2-hop count.</text>
+  <text class="b" x="38" y="370">GCN, GraphSAGE, GAT: 2 layers, class-weighted loss.</text>
+  <path class="a" d="M152 240 V280" marker-end="url(#head)"/>
+  <path class="a" d="M428 240 V280" marker-end="url(#head)"/>
+  <rect x="620" y="288" width="256" height="84" rx="10" fill="#FEF3DC" stroke="#B7791F" stroke-width="1.5"/>
+  <text class="t" x="634" y="313">Score</text>
+  <text class="b" x="634" y="334">One number per labelled</text>
+  <text class="b" x="634" y="352">test transaction.</text>
+  <path class="a" d="M748 240 V280" marker-end="url(#head)"/>
+  <path class="a" d="M556 330 H612" marker-end="url(#head)"/>
+  <rect x="24" y="424" width="852" height="72" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text class="t" x="38" y="449">Results, 5 seeds, mean ± std</text>
+  <text class="b" x="38" y="470">results/metrics.json and CSV files, then the README tables: AUROC, AUPRC, Recall@K, F1, AUPRC per time step, time and memory.</text>
+  <path class="a" d="M748 372 V416" marker-end="url(#head)"/>
+</svg>
